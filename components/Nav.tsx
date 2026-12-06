@@ -6,7 +6,7 @@ import { IoStarOutline } from "react-icons/io5";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { toggleSidebar } from "@/redux/features/sidebarSlice";
+import { toggleSidebar } from "@/redux/features/mainSlice";
 import { FiSidebar } from "react-icons/fi";
 
 function useIsMobile() {
