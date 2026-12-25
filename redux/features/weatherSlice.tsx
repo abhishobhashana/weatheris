@@ -5,7 +5,16 @@ import { updateLocation } from "./mainSlice";
 /* ================= TYPES ================= */
 
 interface WeatherData {
-  [key: string]: any;
+  timelines?: {
+    hourly?: WeatherPoint[];
+    daily?: WeatherPoint[];
+    minutely?: WeatherPoint[];
+  };
+}
+
+export interface WeatherPoint {
+  time: string;
+  values: Record<string, number | string | undefined>;
 }
 
 interface LocationPayload {
@@ -85,8 +94,14 @@ export const fetchWeather =
     dispatch(fetchWeatherStart());
 
     try {
+      const params = new URLSearchParams({
+        location,
+        timesteps: "1h,1d,1m",
+        units: "metric",
+        apikey: WEATHER_API_KEY,
+      });
       const response = await fetch(
-        `https://api.tomorrow.io/v4/weather/forecast?location=${location}&apikey=${WEATHER_API_KEY}`,
+        `https://api.tomorrow.io/v4/weather/forecast?${params.toString()}`,
       );
 
       if (response.ok) {

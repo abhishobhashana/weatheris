@@ -1,6 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import moment from "moment-timezone";
-import { Cloud, Moon, Sun, WindIcon } from "@/src/icons";
 import {
   setAddBtn,
   setLocation,
@@ -10,12 +9,71 @@ import {
 import { useSelector } from "react-redux";
 import { fetchWeather } from "@/redux/features/weatherSlice";
 import { AppDispatch } from "@/redux/store";
+import Icon from "@/components/ui/icon";
+import { PartlyCloudyDay, Rainy } from "@/components/icons";
 
 /* ================= TYPES ================= */
 export type WeatherCode = number;
 
+export interface WeatherValues {
+  temperature?: number;
+  temperatureMin?: number;
+  temperatureMax?: number;
+  temperatureAvg?: number;
+  temperatureApparent?: number;
+  weatherCode?: number;
+  weatherCodeMax?: number;
+  windSpeed?: number;
+  windGust?: number;
+  windDirection?: number;
+  humidity?: number;
+  dewPoint?: number;
+  visibility?: number;
+  pressureSurfaceLevel?: number;
+  precipitationProbability?: number;
+  precipitationProbabilityAvg?: number;
+  uvIndex?: number;
+  windSpeedAvg?: number;
+  sunriseTime?: string;
+  sunsetTime?: string;
+}
+
+export interface WeatherPoint {
+  time: string;
+  values: WeatherValues & Record<string, number | string | undefined>;
+}
+
 export interface WeatherData {
-  timelines?: any;
+  timelines?: {
+    hourly?: WeatherPoint[];
+    daily?: WeatherPoint[];
+    minutely?: WeatherPoint[];
+  };
+}
+
+export interface ParsedWeatherData {
+  condition: string;
+  subtitle: string;
+  temperature: number;
+  temperatureMin: number;
+  temperatureMax: number;
+  temperatureAvg: number;
+  temperatureApparent: number;
+  windSpeed: number;
+  windGust: number;
+  windDirection: number;
+  humidity: number;
+  dewPoint: number;
+  visibility: number;
+  pressureSurfaceLevel: number;
+  precipitationProbability: number;
+  precipitationProbabilityAvg: number;
+  uvIndex: number;
+  sunriseTime?: string;
+  sunsetTime?: string;
+  uvLabel: string;
+  uvMessage: string;
+  feelsLike: string;
 }
 
 interface Place {
@@ -38,6 +96,30 @@ interface SelectedLocation {
   lng?: string | number;
 }
 
+/* ================= MODE CHECKER ================= */
+export const useModeChecker = () => {
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    const darkModeMediaQuery = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    );
+
+    const handleDarkModeChange = (event: any) => {
+      setIsDarkMode(event.matches);
+    };
+
+    darkModeMediaQuery.addEventListener("change", handleDarkModeChange);
+    setIsDarkMode(darkModeMediaQuery.matches);
+
+    return () => {
+      darkModeMediaQuery.removeEventListener("change", handleDarkModeChange);
+    };
+  }, []);
+
+  return isDarkMode;
+};
+
 /* ================= THEME ================= */
 export const getWeatherTheme = (condition: string) => {
   const c = condition?.toLowerCase();
@@ -50,7 +132,7 @@ export const getWeatherTheme = (condition: string) => {
     };
   }
 
-  if (c.includes("cloudy")) {
+  if (c.includes("cloudy") || c.includes("flurries")) {
     return {
       bg: "bg-blue",
       text,
@@ -86,7 +168,7 @@ export const getWeatherTheme = (condition: string) => {
   }
 
   return {
-    bg: "bg-indigo",
+    bg: "bg-background-secondary",
     text,
   };
 };
@@ -165,46 +247,57 @@ export const getWeatherIconByCode = (
   wind: number = 0,
   isNight: boolean = false,
 ): React.ReactNode => {
-  if (wind >= 7) return <WindIcon />;
+  if (wind >= 7) {
+    return <Icon name="air" fill />;
+  }
 
   switch (code) {
     case 1000:
-      return isNight ? <Moon /> : <Sun />;
+      return isNight ? (
+        <Icon name="dark_mode" fill />
+      ) : (
+        <Icon name="sunny" fill color="text-yellow" />
+      );
 
     case 1001:
     case 1102:
-      return <Cloud />;
+      return <Icon name="cloud" fill />;
 
     case 1100:
     case 1101:
-      return isNight ? <Cloud type="moon" /> : <Cloud type="sun" />;
+      return isNight ? (
+        <Icon name="partly_cloudy_night" fill />
+      ) : (
+        <PartlyCloudyDay />
+      );
 
     case 2000:
     case 2100:
-      return <Cloud type="fog" />;
+      return <Icon name="foggy" fill />;
 
     case 4000:
     case 4200:
-      return <Cloud type="drizzle" />;
+      return <Icon name="rainy_light" fill color="text-cyan" />;
 
     case 4001:
-      return <Cloud type="rain" />;
+      return <Rainy />;
 
     case 4201:
-      return <Cloud type="heavy-rain" />;
+      return <Icon name="rainy_heavy" fill color="text-cyan" />;
 
     case 5000:
+    case 5001:
     case 5100:
-      return <Cloud type="snow" />;
+      return <Icon name="weather_snowy" fill />;
 
     case 5101:
-      return <Cloud type="heavy-snow" />;
+      return <Icon name="snowflake" fill />;
 
     case 8000:
-      return <Cloud type="thunderstorm" />;
+      return <Icon name="thunderstorm" fill />;
 
     default:
-      return <Cloud />;
+      return <Icon name="cloud" fill />;
   }
 };
 
@@ -259,15 +352,17 @@ export const getFeelsLikeDescription = (
 
   const diff = Math.abs(temp - tempApparent);
 
-  if (diff <= 0.5) return "Similar to actual temperature.";
-  if (tempApparent > temp) return "Feels warmer due to humidity.";
-  if (tempApparent < temp) return "Feels cooler due to wind.";
+  if (diff <= 0.5) return "Similar to the actual temperature.";
+  if (tempApparent > temp) return "Humidity is making it feel warmer.";
+  if (tempApparent < temp) return "Wind is making it feel cooler.";
 
   return "";
 };
 
 /* ================= PARSER ================= */
-export const parseWeatherData = (weather: WeatherData) => {
+export const parseWeatherData = (
+  weather: WeatherData | null | undefined,
+): ParsedWeatherData => {
   const daily = weather?.timelines?.daily?.[0]?.values || {};
   const hourly = weather?.timelines?.hourly?.[0]?.values || {};
   const minutely = weather?.timelines?.minutely?.[0]?.values || {};
@@ -275,11 +370,11 @@ export const parseWeatherData = (weather: WeatherData) => {
   const subtitle = getWeatherDescription(hourly.weatherCode, hourly.windSpeed);
 
   const condition = getWeatherCategory(
-    hourly.weatherCode,
+    hourly.weatherCode ?? 0,
     hourly.windSpeed,
-    weather?.timelines?.daily?.[0]?.time,
-    daily.sunriseTime,
-    daily.sunsetTime,
+    weather?.timelines?.hourly?.[0]?.time ?? "",
+    daily.sunriseTime ?? "",
+    daily.sunsetTime ?? "",
   );
 
   const uv = getUVDescription(minutely.uvIndex || 0);
@@ -294,8 +389,18 @@ export const parseWeatherData = (weather: WeatherData) => {
     uvLabel: uv.label,
     uvMessage: uv.message,
     windSpeed: hourly.windSpeed ?? 0,
+    windGust: hourly.windGust ?? 0,
+    windDirection: hourly.windDirection ?? 0,
+    precipitationProbability: minutely.precipitationProbability ?? 0,
+    precipitationProbabilityAvg: daily.precipitationProbabilityAvg ?? 0,
     humidity: hourly.humidity ?? 0,
+    dewPoint: hourly.dewPoint ?? 0,
+    visibility: hourly.visibility ?? 0,
+    pressureSurfaceLevel: hourly.pressureSurfaceLevel ?? 0,
     temperatureApparent: hourly.temperatureApparent ?? 0,
+    temperatureAvg: daily.temperatureAvg ?? 0,
+    sunsetTime: daily.sunsetTime,
+    sunriseTime: daily.sunriseTime,
     feelsLike: getFeelsLikeDescription(
       hourly.temperature,
       hourly.temperatureApparent,

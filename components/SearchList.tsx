@@ -37,7 +37,7 @@ export default function SearchList({
         <Loader />
       ) : result.length > 0 ? (
         <motion.div
-          initial={{ scale: 0.98 }}
+          initial={{ scale: 0.99 }}
           animate={{ scale: 1 }}
           transition={{
             duration: 0.3,
@@ -51,7 +51,7 @@ export default function SearchList({
 
           {result.map((place, index) => (
             <div
-              key={place?.place_id ?? index}
+              key={index}
               className="w-full rounded-xl hover:bg-white/10 cursor-pointer"
               onClick={() => onClick(place)}
             >

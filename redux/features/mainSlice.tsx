@@ -8,8 +8,16 @@ interface Location {
 
 interface WeatherItem {
   id: number;
-  name?: string;
-  [key: string]: any;
+  name: string;
+  country?: string;
+  address?: string;
+  lat: number;
+  lng: number;
+  time?: string;
+  temp: number;
+  tempLow: number;
+  tempHigh: number;
+  condition: string;
 }
 
 interface MainState {

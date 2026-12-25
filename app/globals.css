@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 @font-face {
   font-family: "Material Symbols Rounded";
@@ -229,18 +230,6 @@ button {
   outline-offset: 1px;
 }
 
-/*
- * Accessibility / performance:
- * GSAP will respect this through matchMedia in the animation layer.
- * We don't globally remove transitions here because that can make
- * normal UI feel broken.
- */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
 @theme {
   --animate-loader-fade: loader-fade 1s linear infinite;
 
@@ -280,7 +269,9 @@ button {
 
   background-image: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.08) 0%,
+    rgba(255, 255, 255, 0.06) 0%,
+    transparent 10%,
+    transparent 90%,
     rgba(255, 255, 255, 0.06) 100%
   );
 
@@ -293,4 +284,16 @@ button {
     inset 0px -3px 1px -2px rgba(255, 255, 255, 0.2),
     0 10px 15px -3px rgb(0 0 0 / 0.1),
     0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* MAPS */
+
+.light-map .leaflet-tile-pane {
+  filter: brightness(1) contrast(1) saturate(1);
+  transition: filter 500ms ease;
+}
+
+.dark-map .leaflet-tile-pane {
+  filter: brightness(0.5) contrast(1) saturate(2);
+  transition: filter 500ms ease;
 }

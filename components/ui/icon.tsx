@@ -1,5 +1,7 @@
+"use client";
+
 type IconProps = {
-  name: string;
+  name: string | undefined;
   size?: number;
   fill?: boolean;
   weight?: number;
