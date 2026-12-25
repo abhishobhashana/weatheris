@@ -5,7 +5,7 @@ import type { TouchEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
 
-import { RootState } from "@/redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import {
   deleteLocation,
   setLocation,
@@ -15,7 +15,7 @@ import { fetchWeather } from "@/redux/features/weatherSlice";
 import { getWeatherTheme } from "@/lib/util";
 
 interface WeatherItem {
-  id: string | number;
+  id: number;
   name: string;
   temp: number;
   condition: string;
@@ -30,7 +30,7 @@ interface ListProps {
 }
 
 export function List({ items }: ListProps) {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   const [isEditList, setIsEditList] = useState(false);
   const [currentlySwiped, setCurrentlySwiped] = useState<
@@ -111,7 +111,7 @@ function ListItem({
   const [offsetX, setOffsetX] = useState(0);
   const [isSwiped, setIsSwiped] = useState(false);
 
-  const { bg, text } = getWeatherTheme(item.condition);
+  const { bg } = getWeatherTheme(item.condition);
 
   const itemRef = useRef<HTMLDivElement>(null);
 

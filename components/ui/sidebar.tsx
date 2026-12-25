@@ -1,9 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
 import { motion } from "framer-motion";
-import Lenis from "lenis";
 
 import SearchField from "./searchField";
 import ActionButton from "./action-button";
@@ -12,7 +9,16 @@ import { List } from "./list";
 type Props = {
   isOpen: boolean;
   setIsOpen: (v: boolean) => void;
-  weatherLocations: [];
+  weatherLocations: Array<{
+    id: number;
+    name: string;
+    temp: number;
+    condition: string;
+    tempHigh: number;
+    tempLow: number;
+    lat: number;
+    lng: number;
+  }>;
 };
 
 export default function Sidebar({
@@ -20,34 +26,6 @@ export default function Sidebar({
   setIsOpen,
   weatherLocations,
 }: Props) {
-  const sidebarRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!sidebarRef.current) return;
-
-    const wrapper = sidebarRef.current;
-    const content = wrapper.firstElementChild as HTMLElement;
-
-    const lenis = new Lenis({
-      wrapper,
-      content,
-      smoothWheel: true,
-    });
-
-    let rafId: number;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, []);
-
   return (
     <motion.aside
       animate={{ x: isOpen ? 0 : "-110%" }}

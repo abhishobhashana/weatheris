@@ -10,6 +10,8 @@ import Sidebar from "./ui/sidebar";
 import { RootState } from "@/redux/store";
 import {
   setAddBtn,
+  setModalOpen,
+  setModalValue,
   setWeatherListByLocations,
   toggleSidebar,
 } from "@/redux/features/mainSlice";
@@ -41,12 +43,16 @@ export default function AnimatedLayout() {
     (state: RootState) => state?.main?.weatherListByLocations,
   );
 
-  const parsed = parseWeatherData(weatherData || {});
   const theme = getWeatherTheme(weatherData?.subtitle);
 
   const getColors = `${theme.bg} ${theme.text}`;
 
   const contentRef = useRef<HTMLDivElement | null>(null);
+
+  const onWidgetClick = (id: number) => {
+    dispatch(setModalOpen(true));
+    dispatch(setModalValue(id));
+  };
 
   return (
     <div className={`${getColors} h-screen overflow-hidden flex`}>
@@ -57,11 +63,12 @@ export default function AnimatedLayout() {
       />
 
       <motion.div
+        ref={contentRef}
         animate={{
           marginLeft: isOpen ? "var(--sidebar-width)" : 0,
         }}
         transition={{ type: "spring", stiffness: 200, damping: 25 }}
-        className="flex-1 text-white [--sidebar-width:100%] md:[--sidebar-width:19.1rem] lg:[--sidebar-width:23.1rem]"
+        className="relative overflow-auto hide-scrollbar flex-1 text-white [--sidebar-width:100%] md:[--sidebar-width:19.1rem] lg:[--sidebar-width:23.1rem]"
       >
         <Content
           isOpen={isOpen}
@@ -75,11 +82,12 @@ export default function AnimatedLayout() {
           contentRef={contentRef}
           onOpen={() => dispatch(toggleSidebar())}
           onAdd={() => {
-            dispatch(setWeatherListByLocations(addLocationData));
+            if (addLocationData) dispatch(setWeatherListByLocations(addLocationData));
             setTimeout(() => {
               dispatch(setAddBtn(false));
             }, 400);
           }}
+          onWidgetClick={onWidgetClick}
         />
       </motion.div>
     </div>
