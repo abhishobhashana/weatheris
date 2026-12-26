@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useSelector, useDispatch } from "react-redux";
 
@@ -23,19 +23,17 @@ export default function AnimatedLayout() {
   const addLocationData = useSelector(
     (state: RootState) => state?.weather?.addLocationData,
   );
-  //   const condition = weather?.data?.timelines?.hourly?.[0]?.values?.weatherCode;
-  // const readableCondition = getWeatherDescription(condition);
-  // const theme = getWeatherTheme(readableCondition);
-  // const searchValue = useSelector((state) => state.main.searchValue);
-  // const isSearchPanelOpen = useSelector(
-  //   (state) => state.main.isSearchPanelOpen,
-  // );
-  // const searchResultValue = useSelector(
-  //   (state) => state.main.searchResultValue,
-  // );
   const timezone = useSelector((state: RootState) => state?.main?.timezone);
   const showAddBtn = useSelector((state: RootState) => state?.main?.showAddBtn);
   const location = useSelector((state: RootState) => state?.main?.location);
+  const cityName =
+    typeof location?.name === "string" ? location.name.trim() : "";
+
+  useEffect(() => {
+    document.title = cityName
+      ? `${cityName} Weather Forecast | weatheris`
+      : "weatheris | Live Weather, Forecasts & Weather Map";
+  }, [cityName]);
   const loading = useSelector((state: RootState) => state?.weather?.loading);
   const weather = useSelector((state: RootState) => state?.weather?.data);
   const weatherData = parseWeatherData(weather);
@@ -82,7 +80,8 @@ export default function AnimatedLayout() {
           contentRef={contentRef}
           onOpen={() => dispatch(toggleSidebar())}
           onAdd={() => {
-            if (addLocationData) dispatch(setWeatherListByLocations(addLocationData));
+            if (addLocationData)
+              dispatch(setWeatherListByLocations(addLocationData));
             setTimeout(() => {
               dispatch(setAddBtn(false));
             }, 400);
