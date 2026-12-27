@@ -8,7 +8,7 @@ type SEOProps = {
   keywords?: string[];
 };
 
-const SITE_NAME = "weatheris";
+const SITE_NAME = "Weatheris";
 const SITE_URL = "https://weatheris.vercel.app";
 const DEFAULT_IMAGE = "/og-image.png";
 
@@ -20,9 +20,7 @@ export function createSEO({
   keywords = [],
 }: SEOProps): Metadata {
   const fullTitle = `${title} - ${SITE_NAME}`;
-  const fullImageUrl = image.startsWith("http")
-    ? image
-    : `${SITE_URL}${image}`;
+  const fullImageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
 
   return {
     title: fullTitle,
