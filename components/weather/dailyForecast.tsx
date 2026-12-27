@@ -7,7 +7,7 @@ import {
   type WeatherPoint,
 } from "@/lib/util";
 
-interface DailyForecastDay {
+export interface DailyForecastDay {
   time: string;
   values: {
     temperatureMin: number;
@@ -22,6 +22,7 @@ interface DailyForecastDay {
 interface DailyForecastProps {
   dailyData?: WeatherData;
   onClick?: () => void;
+  onDaySelect?: (day: DailyForecastDay) => void;
 }
 
 interface TemperatureSection {
@@ -29,7 +30,7 @@ interface TemperatureSection {
   color: string;
 }
 
-const estimateTrend = (values: number[]): number => {
+const estimateTrend = (values: number[], maxDailyChange: number): number => {
   if (values.length < 2) return 0;
 
   const meanX = (values.length - 1) / 2;
@@ -42,8 +43,9 @@ const estimateTrend = (values: number[]): number => {
     (sum, _value, index) => sum + (index - meanX) ** 2,
     0,
   );
+  const slope = denominator ? numerator / denominator : 0;
 
-  return Math.max(-2, Math.min(2, numerator / denominator));
+  return Math.max(-maxDailyChange, Math.min(maxDailyChange, slope));
 };
 
 export function extendDailyForecast(
@@ -54,38 +56,76 @@ export function extendDailyForecast(
 
   const sourceDays = forecast.slice(0, 6);
   const lastDay = sourceDays[sourceDays.length - 1];
-  const minTrend = estimateTrend(
-    sourceDays.map((day) => day.values.temperatureMin),
-  );
-  const maxTrend = estimateTrend(
-    sourceDays.map((day) => day.values.temperatureMax),
-  );
-  const minAnchor = lastDay.values.temperatureMin;
-  const maxAnchor = lastDay.values.temperatureMax;
-
   const estimates = Array.from({ length: extraDays }, (_, index) => {
     const daysAhead = index + 1;
-    const minTemp = Math.round(minAnchor + minTrend * daysAhead);
-    const maxTemp = Math.max(
-      minTemp,
-      Math.round(maxAnchor + maxTrend * daysAhead),
+    const values = { ...lastDay.values };
+
+    for (const key of Object.keys(values)) {
+      const latestValue = values[key];
+      if (typeof latestValue !== "number" || key.includes("weatherCode")) {
+        continue;
+      }
+
+      const history = sourceDays
+        .map((day) => day.values[key])
+        .filter((value): value is number => typeof value === "number");
+      if (history.length < 2) continue;
+
+      const dailyChangeLimit = key.toLowerCase().includes("temperature")
+        ? 2
+        : key.toLowerCase().includes("wind")
+          ? 3
+          : key.toLowerCase().includes("pressure")
+            ? 5
+            : key.toLowerCase().includes("uvindex")
+              ? 1
+              : 10;
+      let estimate =
+        latestValue + estimateTrend(history, dailyChangeLimit) * daysAhead;
+
+      if (/probability|humidity/i.test(key)) {
+        estimate = Math.max(0, Math.min(100, estimate));
+      } else if (/uvIndex/i.test(key)) {
+        estimate = Math.max(0, Math.min(16, estimate));
+      } else if (/wind|visibility|precipitation/i.test(key)) {
+        estimate = Math.max(0, estimate);
+      }
+
+      values[key] = Math.round(estimate * 10) / 10;
+    }
+
+    values.temperatureMin = Math.round(
+      lastDay.values.temperatureMin +
+        estimateTrend(
+          sourceDays.map((day) => day.values.temperatureMin),
+          2,
+        ) *
+          daysAhead,
+    );
+    values.temperatureMax = Math.max(
+      values.temperatureMin,
+      Math.round(
+        lastDay.values.temperatureMax +
+          estimateTrend(
+            sourceDays.map((day) => day.values.temperatureMax),
+            2,
+          ) *
+            daysAhead,
+      ),
     );
 
     return {
       time: moment(lastDay.time).add(daysAhead, "day").toISOString(),
       estimated: true,
-      values: {
-        ...lastDay.values,
-        temperatureMin: minTemp,
-        temperatureMax: maxTemp,
-      },
+      values,
     };
   });
 
   return [...sourceDays, ...estimates];
 }
-
-const toDailyForecastDay = (point: WeatherPoint): DailyForecastDay | null => {
+export const toDailyForecastDay = (
+  point: WeatherPoint,
+): DailyForecastDay | null => {
   const values = point.values;
   if (
     typeof values.temperatureMin !== "number" ||
@@ -102,7 +142,10 @@ const toDailyForecastDay = (point: WeatherPoint): DailyForecastDay | null => {
   };
 };
 
-export default function DailyForecast({ dailyData }: DailyForecastProps) {
+export default function DailyForecast({
+  dailyData,
+  onDaySelect,
+}: DailyForecastProps) {
   const dailyForecast = extendDailyForecast(
     (dailyData?.timelines?.daily ?? [])
       .map(toDailyForecastDay)
@@ -175,15 +218,24 @@ export default function DailyForecast({ dailyData }: DailyForecastProps) {
         );
 
         return (
-          <div
+          <button
             key={day.time}
-            className={`w-full h-full md:min-w-xs min-w-full min-h-12 flex justify-between items-center gap-5 border-t border-white/20`}
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDaySelect?.(day);
+            }}
+            aria-label={`Show forecast details for ${date.format("dddd, MMMM D, YYYY")}`}
+            className="flex min-h-12 w-full min-w-full items-center justify-between gap-5 border-t border-white/20 text-left md:min-w-xs transition active:scale-[0.98]"
           >
             <span className="w-12">{label}</span>
 
             <span className="w-8 mx-2">{icon}</span>
 
-            <span className="w-fit text-right text-white/40">{lowTemp}°</span>
+            <span className="w-fit text-right text-white/40">
+              {lowTemp}
+              {String.fromCharCode(176)}
+            </span>
 
             <div className="relative grow h-1.5 mx-2 rounded overflow-hidden bg-black/20">
               <div
@@ -198,8 +250,11 @@ export default function DailyForecast({ dailyData }: DailyForecastProps) {
               />
             </div>
 
-            <span className="w-fit text-right">{highTemp}°</span>
-          </div>
+            <span className="w-fit text-right">
+              {highTemp}
+              {String.fromCharCode(176)}
+            </span>
+          </button>
         );
       })}
     </>

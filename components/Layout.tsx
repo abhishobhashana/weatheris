@@ -20,6 +20,7 @@ import { getWeatherTheme, parseWeatherData } from "@/lib/util";
 export default function AnimatedLayout() {
   const dispatch = useDispatch();
   const isOpen = useSelector((state: RootState) => state.main.isOpen);
+  const modalOpen = useSelector((state: RootState) => state.main.isModalOpen);
   const addLocationData = useSelector(
     (state: RootState) => state?.weather?.addLocationData,
   );
@@ -70,6 +71,8 @@ export default function AnimatedLayout() {
       >
         <Content
           isOpen={isOpen}
+          modalOpen={modalOpen}
+          onModalClose={() => dispatch(setModalOpen(false))}
           loading={loading}
           showAddBtn={showAddBtn}
           timezone={timezone}
@@ -92,3 +95,4 @@ export default function AnimatedLayout() {
     </div>
   );
 }
+

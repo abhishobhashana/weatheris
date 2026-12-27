@@ -47,8 +47,8 @@
   --color-gray6: rgba(242, 242, 247, 1);
 
   /* Backgrounds */
-  --color-background: rgba(242, 242, 247, 1);
-  --color-background-secondary: var(--color-white);
+  --color-background: var(--color-white);
+  --color-background-secondary: rgba(242, 242, 247, 1);
   --color-background-tertiary: rgba(120, 120, 128, 0.16);
 
   /* text */

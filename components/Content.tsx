@@ -1,6 +1,6 @@
 "use client";
 
-import { RefObject } from "react";
+import { RefObject, useState } from "react";
 
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -15,6 +15,7 @@ import Header from "./ui/header";
 import Widget from "./ui/widget";
 import WidgetContent from "./ui/widget-content";
 import Modal from "./ui/modal";
+import WeatherModalContent from "./weather/WeatherModalContent";
 
 import moment from "moment-timezone";
 
@@ -32,9 +33,15 @@ type Props = {
   onOpen: () => void;
   onAdd: () => void;
   onWidgetClick: (id: number) => void;
+  modalOpen: boolean;
+  onModalClose: () => void;
   isOpen: boolean;
   showAddBtn: boolean;
-  location: LocationInfo & { lat?: number; lng?: number; [key: string]: unknown };
+  location: LocationInfo & {
+    lat?: number;
+    lng?: number;
+    [key: string]: unknown;
+  };
   weatherData: ParsedWeatherData;
   weather: WeatherData | null;
   color: string;
@@ -47,6 +54,8 @@ export default function Content({
   onOpen,
   onAdd,
   onWidgetClick,
+  modalOpen,
+  onModalClose,
   isOpen,
   weatherData,
   weather,
@@ -55,6 +64,14 @@ export default function Content({
   timezone,
   showAddBtn,
 }: Props) {
+  const [selectedForecastDate, setSelectedForecastDate] = useState<
+    string | null
+  >(null);
+  const openWidget = (id: number) => {
+    setSelectedForecastDate(null);
+    onWidgetClick(id);
+  };
+
   return (
     <AnimatePresence mode="wait">
       {loading ? (
@@ -122,7 +139,7 @@ export default function Content({
                       contentClassName="overflow-x-scroll hide-scrollbar focus:outline-none"
                       icon="schedule"
                       title={data.hourly_forecast}
-                      onClick={() => onWidgetClick(0)}
+                      onClick={() => openWidget(0)}
                     >
                       <HourlyForecast
                         hourlyData={weather}
@@ -145,7 +162,7 @@ export default function Content({
                       icon="beach_access"
                       fill
                       title={data.precipitation}
-                      // onClick={() => onWidgetClick(0)}
+                      // onClick={() => openWidget(0)}
                     >
                       <Precipitation
                         location={location}
@@ -166,9 +183,15 @@ export default function Content({
                       large
                       icon="calendar_month"
                       title={data["10Day_forecast"]}
-                      onClick={() => onWidgetClick(0)}
+                      onClick={() => openWidget(0)}
                     >
-                      <DailyForecast dailyData={weather} />
+                      <DailyForecast
+                        dailyData={weather}
+                        onDaySelect={(day) => {
+                          setSelectedForecastDate(day.time);
+                          onWidgetClick(0);
+                        }}
+                      />
                     </Widget>
                   </div>
 
@@ -185,7 +208,7 @@ export default function Content({
                       contentClassName="flex-row items-center gap-6"
                       icon="air"
                       title={data.wind}
-                      onClick={() => onWidgetClick(2)}
+                      onClick={() => openWidget(2)}
                     >
                       <Wind
                         direction={weatherData?.windDirection}
@@ -207,7 +230,7 @@ export default function Content({
                       icon="sunny"
                       fill
                       title={data.sunset}
-                      onClick={() => onWidgetClick(6)}
+                      onClick={() => openWidget(6)}
                     >
                       <WidgetContent
                         value={moment(weatherData?.sunsetTime).format("LT")}
@@ -230,7 +253,7 @@ export default function Content({
                       icon="water_drop"
                       fill
                       title={data.precipitation}
-                      onClick={() => onWidgetClick(3)}
+                      onClick={() => openWidget(3)}
                     >
                       <WidgetContent
                         value={`${weatherData?.precipitationProbability} mm`}
@@ -253,7 +276,7 @@ export default function Content({
                     <Widget
                       icon="thermostat"
                       title={data.feels_like}
-                      onClick={() => onWidgetClick(0)}
+                      onClick={() => openWidget(0)}
                     >
                       <WidgetContent
                         value={Math.round(weatherData?.temperatureApparent)}
@@ -278,7 +301,7 @@ export default function Content({
                       icon="sunny"
                       fill
                       title={data.uv_index}
-                      onClick={() => onWidgetClick(1)}
+                      onClick={() => openWidget(1)}
                     >
                       <WidgetContent
                         value={weatherData?.uvIndex}
@@ -315,7 +338,7 @@ export default function Content({
                       icon="cool_to_dry"
                       fill
                       title={data.humidity}
-                      onClick={() => onWidgetClick(4)}
+                      onClick={() => openWidget(4)}
                     >
                       <WidgetContent
                         value={`${weatherData?.humidity}%`}
@@ -339,7 +362,7 @@ export default function Content({
                       fill
                       weight={500}
                       title={data.visibility}
-                      onClick={() => onWidgetClick(5)}
+                      onClick={() => openWidget(5)}
                     >
                       <WidgetContent
                         value={`${Math.round(weatherData?.visibility)} km`}
@@ -364,7 +387,7 @@ export default function Content({
                       contentClassName="items-center"
                       icon="readiness_score"
                       title={data.pressure}
-                      onClick={() => onWidgetClick(7)}
+                      onClick={() => openWidget(7)}
                     >
                       <CircularGauge
                         size={140}
@@ -398,7 +421,7 @@ export default function Content({
                     <Widget
                       icon="insert_chart"
                       title={data.averages}
-                      onClick={() => onWidgetClick(8)}
+                      onClick={() => openWidget(8)}
                     >
                       <WidgetContent
                         value={Math.round(weatherData?.temperatureAvg)}
@@ -423,7 +446,17 @@ export default function Content({
                   Weather for {location?.address}.
                 </p>
 
-                <Modal weatherData={weatherData} />
+                <Modal
+                  open={modalOpen}
+                  title="Weather details"
+                  onClose={onModalClose}
+                >
+                  <WeatherModalContent
+                    weather={weather}
+                    timezone={timezone}
+                    selectedDate={selectedForecastDate}
+                  />
+                </Modal>
               </motion.div>
             </div>
           ) : (

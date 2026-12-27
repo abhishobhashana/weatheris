@@ -18,7 +18,7 @@ export default function Wind({
 }: WindProps) {
   return (
     <>
-      <div className="w-full h-full flex flex-col justify-between text-white/40">
+      <div className="w-full h-full flex flex-col justify-between text-white/40 transition active:scale-[0.98]">
         <div
           className={`h-full min-h-12 flex items-center justify-between border-b border-white/20`}
         >

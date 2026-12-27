@@ -29,7 +29,7 @@ export default function Widget({
 }: WidgetProps) {
   return (
     <div
-      className={`${className} w-full h-full ${!large ? "md:min-w-3xs md:max-w-3xs min-w-46 max-w-46 min-h-44 max-h-44" : ""} flex flex-col cursor-pointer bg-black/5 backdrop-blur-md rounded-3xl`}
+      className={`${className} w-full h-full ${!large ? "md:min-w-3xs md:max-w-3xs min-w-46 max-w-46 min-h-44 max-h-44" : ""} flex flex-col cursor-pointer bg-black/5 backdrop-blur-md rounded-3xl transition active:scale-[0.98]`}
       onClick={onClick}
     >
       <span className="sticky top-0 flex items-center gap-2 rounded-t-3xl p-4 py-3 text-sm text-white/40 tracking-normal">

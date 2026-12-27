@@ -63,7 +63,7 @@ export default function HourlyForecast({
         return (
           <div
             key={index}
-            className="w-full h-full flex flex-col items-center justify-between gap-3 last:pr-4"
+            className="w-full h-full flex flex-col items-center justify-between gap-3 last:pr-4 transition active:scale-[0.98]"
           >
             <span>{label}</span>
             <div>{icon}</div>
