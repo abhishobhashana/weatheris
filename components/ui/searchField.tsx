@@ -77,11 +77,9 @@ export default function SearchField({
 
     const timer = setTimeout(async () => {
       try {
-        const url = new URL("https://photon.komoot.io/api/");
+        const url = new URL("/api/geocode", window.location.origin);
 
         url.searchParams.set("q", query);
-        url.searchParams.set("limit", "12");
-        url.searchParams.set("lang", "en");
 
         const response = await fetch(url.toString(), {
           signal: controller.signal,
