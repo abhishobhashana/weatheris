@@ -18,11 +18,17 @@ import { Sunset } from "@/components/icons";
 import WeatherDaySelector from "./WeatherDaySelector";
 import { buildModalForecast, buildSelectedDayChart } from "./weatherModalData";
 import LineChart from "../ui/line-chart";
+import WeatherMapModalContent from "./WeatherMapModalContent";
 
 interface WeatherModalContentProps {
   weather?: WeatherData | null;
   timezone?: string;
   selectedDate?: string | null;
+  location?: { lat?: number; lng?: number };
+  temp?: number;
+  windSpeed?: number;
+  lowTemp?: number;
+  highTemp?: number;
 }
 
 interface MapType {
@@ -63,6 +69,11 @@ export default function WeatherModalContent({
   weather,
   timezone = "UTC",
   selectedDate,
+  location,
+  temp,
+  windSpeed,
+  lowTemp,
+  highTemp,
 }: WeatherModalContentProps) {
   const initialModalValue = useSelector(
     (state: RootState) => state.main.modalValue,
@@ -127,6 +138,18 @@ export default function WeatherModalContent({
     );
     setSelectedDayIndex(index >= 0 ? index : 0);
   }, [selectedDate, forecastDays, timezone]);
+
+  if (initialModalValue === 9) {
+    return (
+      <WeatherMapModalContent
+        location={location}
+        temp={temp}
+        windSpeed={windSpeed}
+        lowTemp={lowTemp}
+        highTemp={highTemp}
+      />
+    );
+  }
 
   if (!selectedDay) {
     return (
@@ -222,7 +245,7 @@ export default function WeatherModalContent({
         return {
           header: data.sunset,
           title: data.sunset,
-          desc: data.visibility_desc,
+          desc: data.sunset_desc,
           icon: "wb_twilight",
           insight: {
             title: timeLabel(values.sunsetTime),
@@ -327,7 +350,7 @@ export default function WeatherModalContent({
                     <ListboxOption
                       key={item.id}
                       value={item}
-                      className="relative flex cursor-pointer select-none gap-2.5 py-2.5 pl-12 pr-16"
+                      className="relative flex cursor-pointer select-none gap-2.5 py-2.5 pl-12 pr-8"
                     >
                       {({ selected }) => (
                         <>
@@ -348,7 +371,12 @@ export default function WeatherModalContent({
                               <span className="block truncate">Conditions</span>
                               <div className="flex items-center gap-2 truncate text-sm text-text-tertiary">
                                 {item.name}
-                                <Icon name="fiber_manual_record" size={5} />
+                                <Icon
+                                  name="fiber_manual_record"
+                                  size={5}
+                                  fill
+                                  color="text-text-tertiary"
+                                />
                                 {item.subName}
                               </div>
                             </div>

@@ -284,13 +284,15 @@ export default function LineChart({
   // Empty state
   if (!safeData.length || safeData.every((item) => item.value === 0)) {
     return (
-      <section className="h-full w-full min-w-0 overflow-hidden rounded-3xl">
+      <section className="w-full min-w-0 overflow-hidden rounded-3xl">
         {title && (
           <h4 className="mb-2 px-4 font-medium text-text-secondary">{title}</h4>
         )}
 
         <div className="h-82 w-full flex justify-center items-center rounded-3xl bg-background-secondary">
-          <p className="font-medium text-text-secondary">No data available</p>
+          <p className="font-medium text-text-secondary">
+            No data available for the chart.
+          </p>
         </div>
       </section>
     );

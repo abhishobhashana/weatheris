@@ -32,6 +32,11 @@ interface MainState {
   showAddBtn: boolean;
   weatherListByLocations: WeatherItem[];
   activeWeather: number;
+  weatherMapModelRun: {
+    referenceTime: string;
+    validTime: string;
+    fetchedAt: number;
+  } | null;
 }
 
 /* ================= INITIAL STATE ================= */
@@ -48,6 +53,7 @@ const initialState: MainState = {
   showAddBtn: false,
   weatherListByLocations: [],
   activeWeather: 0,
+  weatherMapModelRun: null,
 };
 
 /* ================= SLICE ================= */
@@ -133,6 +139,13 @@ const mainSlice = createSlice({
     setActiveWeather: (state, action: PayloadAction<number>) => {
       state.activeWeather = action.payload;
     },
+
+    setWeatherMapModelRun: (
+      state,
+      action: PayloadAction<MainState["weatherMapModelRun"]>,
+    ) => {
+      state.weatherMapModelRun = action.payload;
+    },
   },
 });
 
@@ -152,6 +165,7 @@ export const {
   deleteLocation,
   updateLocation,
   setActiveWeather,
+  setWeatherMapModelRun,
 } = mainSlice.actions;
 
 export default mainSlice.reducer;
