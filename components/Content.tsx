@@ -18,9 +18,11 @@ import Modal from "./ui/modal";
 import WeatherModalContent from "./weather/WeatherModalContent";
 
 import moment from "moment-timezone";
+import { useSelector } from "react-redux";
 
 import data from "../lib/data.json";
 import type { ParsedWeatherData, WeatherData } from "@/lib/util";
+import type { RootState } from "@/redux/store";
 
 interface LocationInfo {
   name?: string;
@@ -64,6 +66,7 @@ export default function Content({
   timezone,
   showAddBtn,
 }: Props) {
+  const modalValue = useSelector((state: RootState) => state.main.modalValue);
   const [selectedForecastDate, setSelectedForecastDate] = useState<
     string | null
   >(null);
@@ -162,7 +165,7 @@ export default function Content({
                       icon="beach_access"
                       fill
                       title={data.precipitation}
-                      // onClick={() => openWidget(0)}
+                      onClick={() => openWidget(9)}
                     >
                       <Precipitation
                         location={location}
@@ -450,11 +453,19 @@ export default function Content({
                   open={modalOpen}
                   title="Weather details"
                   onClose={onModalClose}
+                  panelClassName={
+                    modalValue === 9 ? "lg:max-w-4xl md:max-w-xl" : undefined
+                  }
                 >
                   <WeatherModalContent
                     weather={weather}
                     timezone={timezone}
                     selectedDate={selectedForecastDate}
+                    location={location}
+                    temp={Math.round(weatherData?.temperature)}
+                    windSpeed={Math.round(weatherData?.windSpeed)}
+                    lowTemp={Math.round(weatherData?.temperatureMin)}
+                    highTemp={Math.round(weatherData?.temperatureMax)}
                   />
                 </Modal>
               </motion.div>

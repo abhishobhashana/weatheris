@@ -244,6 +244,12 @@ button {
   }
 }
 
+/* MAP */
+
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 20px !important;
+}
+
 /* ICONS */
 
 .material-symbols-rounded {
