@@ -74,6 +74,8 @@ export default function Content({
     setSelectedForecastDate(null);
     onWidgetClick(id);
   };
+  const cardClasses = (base: string, open: string, closed: string) =>
+    `relative ${base} ${isOpen ? open : closed}`;
 
   return (
     <AnimatePresence mode="wait">
@@ -91,10 +93,14 @@ export default function Content({
           />
 
           {weather && Object.keys(weather).length > 0 ? (
-            <div className="relative min-h-full w-full">
+            <div className="relative min-h-dvh h-full w-full">
               {showAddBtn ? (
                 <ActionButton
-                  className={`absolute ${isOpen ? "left-0" : "left-14"} top-0 m-2 z-11`}
+                  className={`fixed top-2 z-40 ${
+                    isOpen
+                      ? "left-[calc(var(--sidebar-width)+0.5rem)]"
+                      : "left-16"
+                  }`}
                   icon="add_2"
                   label="Add Location"
                   onClick={onAdd}
@@ -127,18 +133,18 @@ export default function Content({
                   degree="°"
                 />
 
-                <div className="grid gap-2.5 lg:px-40 md:px-10 px-4 mt-32 pb-6">
+                <div className="grid grid-cols-12 xl:gap-4 lg:gap-4 md:gap-2.5 gap-2.5 xl:px-40 lg:px-12 md:px-8 px-4 mt-32 pb-6">
                   {/* Hourly Forecast */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-8 lg:row-start-1 md:col-span-2 md:row-start-1"
-                        : "lg:col-start-1 md:col-start-1 col-start-1 row-start-1 lg:col-span-4 md:col-span-4 col-span-2 row-span-1"
-                    }`}
+                    className={cardClasses(
+                      "col-span-12 row-start-1 row-span-1",
+                      "xl:col-span-12 xl:row-start-1 md:col-span-12 md:row-start-1",
+                      "xl:col-start-1 md:col-start-1 xl:col-span-8 md:col-span-12",
+                    )}
                   >
                     <Widget
                       large
-                      className="lg:max-w-4xl md:min-w-full max-w-sm"
+                      className="xl:max-w-full md:min-w-full"
                       contentClassName="overflow-x-scroll hide-scrollbar focus:outline-none"
                       icon="schedule"
                       title={data.hourly_forecast}
@@ -153,11 +159,11 @@ export default function Content({
 
                   {/* Precipitation */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-4 lg:row-start-2 lg:col-start-5 md:col-span-2 md:row-start-3"
-                        : "lg:col-start-5 md:col-start-3 col-span-2 row-start-3 lg:row-start-1 md:row-start-2 lg:row-end-3 md:row-end-5 col-span-2 lg:row-span-2 md:row-span-4"
-                    }`}
+                    className={cardClasses(
+                      "col-span-12 row-start-3",
+                      "xl:col-span-6 xl:row-start-2 xl:col-start-7 xl:row-end-2 lg:col-start-7 lg:col-span-6 lg:row-start-2 lg:row-end-5 xl:row-span-2 lg:row-span-4 md:row-start-3",
+                      "xl:col-start-9 md:col-start-7 xl:col-span-4 md:col-span-6 xl:row-start-1 md:row-start-2 xl:row-end-3 md:row-end-5 xl:row-span-2 md:row-span-4",
+                    )}
                   >
                     <Widget
                       large
@@ -176,11 +182,11 @@ export default function Content({
 
                   {/* Daily Forecast */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-4 lg:row-span-2 lg:row-start-2 md:col-span-2 md:row-start-2"
-                        : "lg:col-start-1 md:col-start-1 col-span-2 row-start-2 lg:row-start-2 md:row-start-2 md:row-end-6 lg:col-span-2 md:col-span-2 lg:row-span-3 md:row-span-4"
-                    }`}
+                    className={cardClasses(
+                      "col-span-12 row-start-2",
+                      "xl:col-span-6 xl:row-span-2 xl:row-start-2 lg:col-start-1 lg:row-start-2 lg:row-end-6 lg:col-span-6 lg:row-span-4 md:col-span-12 md:row-start-2",
+                      "xl:col-start-1 md:col-start-1 xl:row-start-2 md:row-start-2 md:row-end-6 xl:col-span-4 md:col-span-6 xl:row-span-3 md:row-span-4",
+                    )}
                   >
                     <Widget
                       large
@@ -200,15 +206,15 @@ export default function Content({
 
                   {/* Wind */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-4 lg:row-span-1 lg:row-start-3 md:col-span-2 md:row-start-4"
-                        : "lg:col-start-3 md:col-start-3 lg:row-start-2 md:row-start-5 col-span-2 row-span-1 col-span-2 row-start-4"
-                    }`}
+                    className={cardClasses(
+                      "col-span-12 row-span-1 row-start-4",
+                      "xl:col-span-6 xl:row-start-3 xl:col-start-7 lg:col-start-7 lg:row-start-5 lg:col-span-6 md:col-span-12 md:row-start-4",
+                      "xl:col-start-5 md:col-start-7 xl:row-start-2 md:row-start-5 xl:col-span-4 md:col-span-6",
+                    )}
                   >
                     <Widget
                       large
-                      contentClassName="flex-row items-center gap-6"
+                      contentClassName="flex-row items-center gap-4"
                       icon="air"
                       title={data.wind}
                       onClick={() => openWidget(2)}
@@ -223,11 +229,11 @@ export default function Content({
 
                   {/* Sunrise Widget */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-4 lg:col-start-1 md:col-start-1 md:row-start-5"
-                        : "lg:col-start-3 md:col-start-1 lg:row-start-3 col-span-1 row-span-1"
-                    }`}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-4 xl:col-start-1 lg:row-start-6 lg:col-start-1 lg:col-span-3 md:col-start-1 md:row-start-5 md:col-span-6",
+                      "xl:col-start-5 md:col-start-1 xl:row-start-3 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       icon="sunny"
@@ -246,11 +252,11 @@ export default function Content({
 
                   {/* Precipitation Widget */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-4 lg:col-start-3 md:col-start-2 md:row-start-5"
-                        : "lg:col-start-4 lg:row-start-3 col-span-1 row-span-1"
-                    }`}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-4 xl:col-start-4 lg:row-start-6 lg:col-start-4 lg:col-span-3 md:col-start-7 md:row-start-5 md:col-span-6",
+                      "xl:col-start-7 xl:row-start-3 md:col-start-4 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       icon="water_drop"
@@ -270,11 +276,11 @@ export default function Content({
 
                   {/* Feels Like Widget */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-4 lg:col-start-5"
-                        : "lg:col-start-5 lg:row-start-3 col-span-1 row-span-1"
-                    } `}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-4 xl:col-start-7 lg:col-start-7 lg:col-span-3 md:col-start-1 md:col-span-6",
+                      "xl:col-start-9 xl:row-start-3 md:col-start-7 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       icon="thermostat"
@@ -294,11 +300,11 @@ export default function Content({
 
                   {/* UV Index Widget */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-4 lg:col-start-7"
-                        : "lg:col-start-6 lg:row-start-3 col-span-1 row-span-1"
-                    } `}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-4 xl:col-start-10 lg:col-start-10 lg:col-span-3 md:col-start-7 md:col-span-6",
+                      "xl:col-start-11 xl:row-start-3 md:col-start-10 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       icon="sunny"
@@ -331,11 +337,11 @@ export default function Content({
 
                   {/* Humidity Widget */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-5 lg:col-start-1"
-                        : "lg:col-start-3 lg:row-start-4 col-span-1 row-span-1"
-                    } `}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-5 xl:col-start-1 lg:col-start-1 lg:row-start-7 lg:col-span-3 md:col-start-1 md:col-span-6",
+                      "xl:col-start-5 xl:row-start-4 md:col-start-1 md:row-start-7 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       icon="cool_to_dry"
@@ -354,11 +360,11 @@ export default function Content({
 
                   {/* Visibility Widget */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-5 lg:col-start-3"
-                        : "lg:col-start-4 lg:row-start-4 col-span-1 row-span-1"
-                    } `}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-5 xl:col-start-4 lg:col-start-4 lg:col-span-3 md:col-start-7 md:col-span-6",
+                      "xl:col-start-7 xl:row-start-4 md:col-start-4 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       icon="visibility"
@@ -380,11 +386,11 @@ export default function Content({
 
                   {/* Pressure Widgets */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-5 lg:col-start-5"
-                        : "lg:col-start-5 lg:row-start-4 col-span-1 row-span-1"
-                    } `}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-5 xl:col-start-7 lg:col-start-7 lg:col-span-3 md:col-start-1 md:col-span-6",
+                      "xl:col-start-9 xl:row-start-4 md:col-start-7 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       contentClassName="items-center"
@@ -415,11 +421,11 @@ export default function Content({
 
                   {/* Averages Widgets */}
                   <div
-                    className={`relative ${
-                      isOpen
-                        ? "lg:col-span-2 lg:row-start-5 lg:col-start-7"
-                        : "lg:col-start-6 lg:row-start-4 col-span-1 row-span-1"
-                    } `}
+                    className={cardClasses(
+                      "col-span-6 row-span-1",
+                      "xl:col-span-3 xl:row-start-5 xl:col-start-10 lg:col-start-10 lg:col-span-3 md:col-start-7 md:col-span-6",
+                      "xl:col-start-11 xl:row-start-4 md:col-start-10 xl:col-span-2 md:col-span-3",
+                    )}
                   >
                     <Widget
                       icon="insert_chart"
@@ -445,7 +451,7 @@ export default function Content({
                   </div>
                 </div>
 
-                <p className="mx-auto text-center max-w-sm mt-2 p-4 border-t border-white/60">
+                <p className="mx-auto text-center md:max-w-sm max-w-xs mt-2 p-4 border-t border-white/60">
                   Weather for {location?.address}.
                 </p>
 
@@ -454,7 +460,7 @@ export default function Content({
                   title="Weather details"
                   onClose={onModalClose}
                   panelClassName={
-                    modalValue === 9 ? "lg:max-w-4xl md:max-w-xl" : undefined
+                    modalValue === 9 ? "xl:max-w-4xl md:max-w-xl" : undefined
                   }
                 >
                   <WeatherModalContent

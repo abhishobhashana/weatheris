@@ -311,7 +311,7 @@ export default function WeatherModalContent({
         onSelect={setSelectedDayIndex}
       />
 
-      <div className="mx-4 pb-4 text-center border-b border-border">
+      <div className="mx-4 pb-4 text-center border-b border-border font-normal">
         <span>
           {moment(selectedDay.time).tz(timezone).format("dddd, MMMM D, YYYY")}
         </span>
@@ -350,7 +350,7 @@ export default function WeatherModalContent({
                     <ListboxOption
                       key={item.id}
                       value={item}
-                      className="relative flex cursor-pointer select-none gap-2.5 py-2.5 pl-12 pr-8"
+                      className="relative flex cursor-pointer select-none gap-2.5 py-2.5 pl-12 pr-8 font-normal"
                     >
                       {({ selected }) => (
                         <>
@@ -416,7 +416,7 @@ export default function WeatherModalContent({
         <span className="px-4.5 text-lg font-medium">
           {data.about} {details.title}
         </span>
-        <p className="rounded-3xl bg-background-tertiary px-4 py-3">
+        <p className="rounded-3xl bg-background-tertiary px-4 py-3 font-normal">
           {details.desc}
         </p>
       </div>

@@ -29,7 +29,7 @@ export default function SearchList({
 
   return (
     <div
-      className={`${className} w-full h-[calc(100vh-9.5rem)] flex overflow-auto ${
+      className={`${className} w-full h-[calc(100vh-9.5rem)] flex overflow-auto hide-scrollbar ${
         loading || result.length === 0 ? "items-center justify-center" : ""
       }`}
     >
