@@ -39,7 +39,7 @@ export default function WeatherDaySelector({
               aria-checked={isSelected}
               aria-label={`${date.format("dddd, MMMM D")}${day.estimated ? ", estimated" : ""}`}
               onClick={() => onSelect(index)}
-              className="flex w-10 shrink-0 flex-col items-center gap-2 text-xs"
+              className="flex w-10 shrink-0 flex-col items-center gap-2"
             >
               <span className="text-xs text-white">
                 {date.format("ddd").slice(0, 1)}

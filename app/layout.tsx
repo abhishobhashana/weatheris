@@ -72,7 +72,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetBrainsMono.variable} lg:text-sm md:text-[17px] text-[17px] tracking-tight`}
+      className={`${inter.variable} ${jetBrainsMono.variable} text-sm font-medium tracking-tight`}
     >
       <body>
         <ReduxProvider>{children}</ReduxProvider>

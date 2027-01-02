@@ -498,21 +498,62 @@ const Maps = ({
   }, [weatherLayer, temp, windSpeed, lowTemp, highTemp]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-lg">
+    <div className="relative h-full w-full overflow-hidden rounded-xl">
       <div ref={mapContainer} className="h-full w-full" />
       {weatherLayerLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-background-secondary/80 backdrop-blur-xl">
           <Loader />
         </div>
       )}
-      <a
-        href="https://open-meteo.com/en/licence#maps"
-        target="_blank"
-        rel="noreferrer"
-        className="absolute w-fit bottom-10 right-2 md:bottom-4 md:left-4 z-10 rounded-4xl bg-background-secondary/80 px-3 py-1 text-xs text-text-secondary backdrop-blur"
-      >
-        Weather data © Open-Meteo
-      </a>
+
+      <div className="absolute w-fit bottom-2 right-2 z-10 flex gap-1 rounded-4xl bg-background-secondary/80 px-3 py-1 text-xs text-text-secondary backdrop-blur">
+        Map from
+        <a
+          href="https://maplibre.org"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-text!"
+        >
+          MapLibre
+        </a>
+        <a
+          href="https://openfreemap.org"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-text!"
+        >
+          OpenFreeMap
+        </a>
+        ©
+        <a
+          href="https://openmaptiles.org"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-text!"
+        >
+          OpenMapTiles
+        </a>
+      </div>
+      <div className="absolute w-fit bottom-9 right-2 z-10 flex gap-1 rounded-4xl bg-background-secondary/80 px-3 py-1 text-xs text-text-secondary! backdrop-blur">
+        Weather data ©{" "}
+        <a
+          href="https://tomorrow.io"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-text!"
+        >
+          Tomorrow.io
+        </a>
+        ©{" "}
+        <a
+          href="https://open-meteo.com"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-text!"
+        >
+          Open-Meteo
+        </a>
+      </div>
     </div>
   );
 };

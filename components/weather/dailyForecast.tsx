@@ -226,18 +226,18 @@ export default function DailyForecast({
               onDaySelect?.(day);
             }}
             aria-label={`Show forecast details for ${date.format("dddd, MMMM D, YYYY")}`}
-            className="flex min-h-12 w-full min-w-full items-center justify-between gap-5 border-t border-white/20 text-left md:min-w-xs transition active:scale-[0.98]"
+            className="flex min-h-12 w-full items-center justify-between gap-2 border-t border-white/20 text-left transition active:scale-[0.98]"
           >
             <span className="w-12">{label}</span>
 
-            <span className="w-8 mx-2">{icon}</span>
+            <span className="w-fit mx-2">{icon}</span>
 
             <span className="w-fit text-right text-white/40">
               {lowTemp}
               {String.fromCharCode(176)}
             </span>
 
-            <div className="relative grow h-1.5 mx-2 rounded overflow-hidden bg-black/20">
+            <div className="relative grow h-1.5 max-w-52 mx-2 rounded overflow-hidden bg-black/20">
               <div
                 style={{
                   width: `${widthPercent}%`,

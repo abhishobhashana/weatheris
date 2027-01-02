@@ -47,15 +47,15 @@
   --color-gray6: rgba(242, 242, 247, 1);
 
   /* Backgrounds */
-  --color-background: var(--color-white);
-  --color-background-secondary: rgba(242, 242, 247, 1);
-  --color-background-tertiary: rgba(120, 120, 128, 0.16);
+  --color-background: var(--color-black);
+  --color-background-secondary: rgba(28, 28, 30, 1);
+  --color-background-tertiary: rgba(44, 44, 46, 1);
 
   /* text */
-  --color-text: var(--color-black);
-  --color-text-secondary: rgba(60, 60, 67, 0.6);
-  --color-text-tertiary: rgba(60, 60, 67, 0.3);
-  --color-text-quaternary: rgba(60, 60, 67, 0.18);
+  --color-text: var(--color-white);
+  --color-text-secondary: rgba(235, 235, 245, 0.7);
+  --color-text-tertiary: rgba(235, 235, 245, 0.3);
+  --color-text-quaternary: rgba(235, 235, 245, 0.16);
 
   /* Borders */
   --color-border: rgba(0, 0, 0, 0.12);
@@ -247,7 +247,7 @@ button {
 /* MAP */
 
 .maplibregl-ctrl-attrib.maplibregl-compact {
-  margin: 20px !important;
+  display: none !important;
 }
 
 /* ICONS */
@@ -285,21 +285,11 @@ button {
 
   backdrop-filter: blur(2px) saturate(120%);
 
+  filter: brightness(110%);
+
   box-shadow:
     inset 0px 3px 1px -2px rgba(255, 255, 255, 0.2),
     inset 0px -3px 1px -2px rgba(255, 255, 255, 0.2),
     0 10px 15px -3px rgb(0 0 0 / 0.1),
     0 4px 6px -4px rgb(0 0 0 / 0.1);
-}
-
-/* MAPS */
-
-.light-map .leaflet-tile-pane {
-  filter: brightness(1) contrast(1) saturate(1);
-  transition: filter 500ms ease;
-}
-
-.dark-map .leaflet-tile-pane {
-  filter: brightness(0.5) contrast(1) saturate(2);
-  transition: filter 500ms ease;
 }
